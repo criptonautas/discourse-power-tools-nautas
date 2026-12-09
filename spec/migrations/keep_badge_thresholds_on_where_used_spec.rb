@@ -20,10 +20,11 @@ RSpec.describe KeepBadgeThresholdsOnWhereUsed do
     SQL
   end
 
-  it "keeps the thresholds on for a site running Jtech" do
+  # Power Tools Nautas: the migration is a no-op here (our default was always off)
+  it "stores nothing for a site running Jtech" do
     store_jtech("t")
     described_class.new.up
-    expect(stored).to eq("t")
+    expect(stored).to be_nil
   end
 
   it "leaves a site that turned the thresholds off alone" do

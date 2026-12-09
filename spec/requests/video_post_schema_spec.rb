@@ -12,7 +12,10 @@ RSpec.describe "Image for video-only topics in the crawler view" do
   let(:thumbnail) { "#{Discourse.base_url}/uploads/default/original/1X/thumb.png" }
   let(:image_link) { %(<link itemprop="image" href="#{thumbnail}">) }
 
-  before { SiteSetting.jtech_enabled = true }
+  before do
+    SiteSetting.jtech_enabled = true
+    SiteSetting.jtech_video_post_schema_image = true
+  end
 
   def video(thumbnail_src)
     <<~HTML

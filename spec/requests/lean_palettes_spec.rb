@@ -18,6 +18,7 @@ RSpec.describe "Palettes in the site data" do
 
   before do
     SiteSetting.jtech_enabled = true
+    SiteSetting.jtech_lean_palettes = true
     theme.update!(color_scheme_id: palette.id, dark_color_scheme_id: palette.id)
     SiteSetting.default_theme_id = theme.id
   end

@@ -199,7 +199,7 @@ export function startDumbDictation(opts: {
           proc.onaudioprocess = (event) => {
             if (!capturing || socket.readyState !== WebSocket.OPEN) return;
             const pcm = resample(event.inputBuffer.getChannelData(0));
-            if (pcm.length) socket.send(pcm.buffer);
+            if (pcm.length) socket.send(pcm.buffer as ArrayBuffer);
           };
 
           source.connect(proc);
