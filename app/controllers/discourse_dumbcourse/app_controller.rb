@@ -226,6 +226,19 @@ module DiscourseDumbcourse
         topicPostersVisibility: SiteSetting.dumbcourse_topic_posters_visibility,
         onlineGlowEnabled: SiteSetting.dumbcourse_online_glow_enabled,
         languagetoolEnabled: SiteSetting.dumbcourse_languagetool_enabled && current_user.present?,
+        gtscribe:
+          if gtscribe_relay
+            {
+              url: gtscribe_relay,
+              locale: SiteSetting.gtscribe_locale.to_s.strip,
+              pass:
+                DiscourseGtscribe.pass(
+                  user: current_user,
+                  ip: request.remote_ip,
+                  expires_in: 12.hours,
+                ),
+            }.compact
+          end,
         pushEnabled: SiteSetting.dumbcourse_push_enabled,
         customEmojis: custom_emojis,
         emojiUrl: Emoji.url_for("EMOJINAME"),
@@ -350,7 +363,10 @@ module DiscourseDumbcourse
         list:
           (
             if enabled
-              setting(:discourse_reactions_enabled_reactions).to_s.split("|").reject(&:blank?)
+              all = setting(:discourse_reactions_enabled_reactions).to_s.split("|").reject(&:blank?)
+              # reaction levels: only what this member's trust level unlocked
+              allowed = ::DiscourseReactionLevels.allowed_for(current_user)
+              allowed ? all & allowed : all
             else
               []
             end
@@ -486,6 +502,17 @@ module DiscourseDumbcourse
       redirect_to "#{app_root}/login?#{{ next: "/#{path}" }.to_query}"
     end
 
+    # The relay this reader may dictate through, if any. Only a plain ws(s)
+    # URL, since it also goes into the policy below.
+    def gtscribe_relay
+      return @gtscribe_relay if defined?(@gtscribe_relay)
+      url = SiteSetting.gtscribe_relay_url.to_s.strip
+      @gtscribe_relay =
+        if ::DiscourseGtscribe.allowed_for?(current_user) && url.match?(%r{\Awss?://[^\s;,']+\z})
+          url
+        end
+    end
+
     def ensure_enabled
       raise Discourse::NotFound unless DiscourseDumbcourse.enabled?
     end
@@ -508,7 +535,7 @@ module DiscourseDumbcourse
         "img-src * data: blob:",
         "media-src * data: blob:",
         "font-src 'self' data:",
-        "connect-src 'self'",
+        "connect-src #{["'self'", gtscribe_relay].compact.join(" ")}",
         "frame-src #{frames.join(" ")}",
         "object-src 'none'",
         "base-uri 'none'",

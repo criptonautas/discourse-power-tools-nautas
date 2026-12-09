@@ -16,7 +16,11 @@ import type User from "discourse/models/user";
 import type InterfaceColor from "discourse/services/interface-color";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-import { showingDark, vanillaShown } from "../../lib/jt-vanilla.ts";
+import {
+  showingDark,
+  SINGLE_MODE_CLASS,
+  vanillaShown,
+} from "../../lib/jt-vanilla.ts";
 
 interface Scheme {
   id: number;
@@ -140,10 +144,13 @@ export default class JtPaletteMenu extends Component {
       )?.dataset.schemeId
     );
     return [...grouped].map(([name, own]) => {
-      const light = own.light ?? defaultLight;
-      const darkScheme = own.dark ?? defaultDark;
-      const shown = dark ? darkScheme : light;
       const ownMode = !own.light ? "dark" : !own.dark ? "light" : undefined;
+      // Single-mode families (Nord, Tokyo Night) bind both slots to their one
+      // scheme so OS auto-switching never drops the user back to JTech Light.
+      const single = own.light ?? own.dark;
+      const light = ownMode && single ? single : (own.light ?? defaultLight);
+      const darkScheme = ownMode && single ? single : (own.dark ?? defaultDark);
+      const shown = ownMode && single ? single : dark ? darkScheme : light;
       return {
         name,
         light,
@@ -179,6 +186,10 @@ export default class JtPaletteMenu extends Component {
       } else if (family.ownMode === "light") {
         this.interfaceColor.forceLightMode();
       }
+      document.documentElement.classList.toggle(
+        SINGLE_MODE_CLASS,
+        !!family.ownMode
+      );
       await this.remember(family);
       // Into or out of a Discourse palette the icons and the topic lists
       // change too (Font Awesome and stock rows there, Lucide and cards

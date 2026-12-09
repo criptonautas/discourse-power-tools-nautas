@@ -437,6 +437,27 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
       expect_no_theme_errors
     end
 
+    # The app on an iPad puts core's back/forward bar across the top. The
+    # browser here isn't iPadOS, so the spec sets the class core adds there.
+    it "starts the slide-in menu below the iPad app's top bar" do
+      sign_in(member)
+      page.driver.with_playwright_page { |pw| pw.set_viewport_size(width: 744, height: 1100) }
+      visit("/latest")
+      page.execute_script("document.documentElement.classList.add('footer-nav-ipad')")
+      find(".d-header .btn-sidebar-toggle").click
+      expect(page).to have_css(".hamburger-panel .menu-panel.slide-in .sidebar-section-link")
+      bar, first_link = page.evaluate_script(<<~JS)
+        [
+          parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--footer-nav-height")),
+          document.querySelector(".menu-panel.slide-in .sidebar-section-link").getBoundingClientRect().top,
+        ]
+      JS
+      expect(first_link).to be >= bar
+      expect_no_theme_errors
+    ensure
+      page.driver.with_playwright_page { |pw| pw.set_viewport_size(width: 1400, height: 1400) }
+    end
+
     # Core lines the timeline up on the left of its column, so it stopped
     # about 100px short of the edge the header, title and suggested list share
     it "ends the timeline and its buttons at the page's right edge" do
@@ -461,18 +482,30 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
       sign_in(member)
       visit(topic.relative_url)
       expect(page).to have_css(".timeline-container .jt-jump__bottom")
-      gap, overflow, anchor = page.evaluate_script(<<~JS)
+      gap, overflow, anchor, root_anchor = page.evaluate_script(<<~JS)
         [
           document.querySelector(".topic-timeline").getBoundingClientRect().left -
             document.querySelector("#post_1 .topic-body").getBoundingClientRect().right,
           document.documentElement.scrollWidth - window.innerWidth,
           getComputedStyle(document.querySelector(".posts-wrapper")).overflowAnchor,
+          getComputedStyle(document.documentElement).overflowAnchor,
         ]
       JS
       expect(gap).to be_between(16, 64)
       expect(overflow).to eq(0)
       # the wrapper is a container: Safari leapt as posts were cloaked (#309)
+      # and anchored below it when new batches loaded (#430)
       expect(anchor).to eq("none")
+      expect(root_anchor).to eq("none")
+      # Safari shifts scroll on cloaked posts inside .posts-wrapper when any
+      # stylesheet puts :not(:has(*)) inside :is() (#309, #430)
+      is_block = /:is\((?<p>(?:[^()]|\(\g<p>\))*)\)/m
+      scss_files = Dir.glob(File.expand_path("../../themes/jtech/**/*.scss", __dir__))
+      offenders =
+        scss_files.select do |path|
+          File.read(path).scan(is_block).any? { |(inner)| inner.include?(":not(:has(*))") }
+        end
+      expect(offenders).to be_empty
       expect_no_theme_errors
     end
 
@@ -934,7 +967,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
   end
 
   describe "the sidebar's palette menu" do
-    let(:background) { "getComputedStyle(document.body).backgroundColor" }
+    let(:body_background) { "getComputedStyle(document.body).backgroundColor" }
 
     def scheme_id(name)
       jtech_theme.color_schemes.find_by(name: name).id
@@ -950,24 +983,43 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
       visit("/latest")
       expect(page).to have_css(".jt-card")
 
-      pick("Nord")
-      try_until_success { expect(page.evaluate_script(background)).to eq("rgb(236, 239, 244)") }
+      pick("Everforest")
       try_until_success do
-        expect(member.user_option.reload.color_scheme_id).to eq(scheme_id("Nord Light"))
+        expect(page.evaluate_script(body_background)).to eq("rgb(253, 246, 227)")
       end
-      expect(member.user_option.dark_scheme_id).to eq(scheme_id("Nord Dark"))
-      shot("palette-nord")
+      try_until_success do
+        expect(member.user_option.reload.color_scheme_id).to eq(scheme_id("Everforest Light"))
+      end
+      expect(member.user_option.dark_scheme_id).to eq(scheme_id("Everforest Dark"))
+      expect(page).to have_no_css("html.jt-single-mode")
+      shot("palette-everforest")
 
       visit("/latest")
       expect(page).to have_css(".jt-card")
-      expect(page.evaluate_script(background)).to eq("rgb(236, 239, 244)")
+      expect(page.evaluate_script(body_background)).to eq("rgb(253, 246, 227)")
       find(".jt-palette-menu").click
-      expect(page).to have_css(".jt-palettes__option[aria-checked='true']", exact_text: "Nord")
+      expect(page).to have_css(
+        ".jt-palettes__option[aria-checked='true']",
+        exact_text: "Everforest",
+      )
       shot("palette-menu")
 
-      # back to black and white: saved as the theme's default
-      find(".jt-palettes__option", exact_text: "JTech").click
-      try_until_success { expect(page.evaluate_script(background)).to eq("rgb(255, 255, 255)") }
+      # single-mode dark palette (Nord): forces dark, binds both slots, hides mode toggle
+      find(".jt-palettes__option", exact_text: "Nord").click
+      try_until_success { expect(page.evaluate_script(body_background)).to eq("rgb(46, 52, 64)") }
+      expect(page).to have_css("html.jt-single-mode")
+      expect(page).to have_no_css(
+        ".sidebar-footer-actions .interface-color-selector",
+        visible: true,
+      )
+      try_until_success do
+        expect(member.user_option.reload.color_scheme_id).to eq(scheme_id("Nord Dark"))
+      end
+      expect(member.user_option.dark_scheme_id).to eq(scheme_id("Nord Dark"))
+
+      # back to black and white: saved as the theme's default, mode toggle returns
+      pick("JTech")
+      expect(page).to have_no_css("html.jt-single-mode")
       try_until_success { expect(member.user_option.reload.color_scheme_id).to eq(-1) }
       expect(member.user_option.dark_scheme_id).to eq(-1)
       expect_no_theme_errors
@@ -978,10 +1030,12 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
       expect(page).to have_css(".jt-card")
 
       pick("Gruvbox")
-      try_until_success { expect(page.evaluate_script(background)).to eq("rgb(251, 241, 199)") }
+      try_until_success do
+        expect(page.evaluate_script(body_background)).to eq("rgb(251, 241, 199)")
+      end
       visit("/latest")
       expect(page).to have_css(".jt-card")
-      expect(page.evaluate_script(background)).to eq("rgb(251, 241, 199)")
+      expect(page.evaluate_script(body_background)).to eq("rgb(251, 241, 199)")
 
       expect(page).to have_no_css("html.jt-vanilla")
 
@@ -989,7 +1043,9 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
       # to swap the icons
       pick("Discourse")
       expect(page).to have_css("html.jt-vanilla")
-      try_until_success { expect(page.evaluate_script(background)).to eq("rgb(255, 255, 255)") }
+      try_until_success do
+        expect(page.evaluate_script(body_background)).to eq("rgb(255, 255, 255)")
+      end
       visit("/latest")
       expect(page).to have_css("html.jt-vanilla")
       expect(page).to have_no_css(".sidebar-section-link-prefix .d-icon use[href^='#jt-']")
@@ -1177,6 +1233,22 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
       expect_no_theme_errors
     end
 
+    it "opens over the buttons beside it with a mouse, so none of them move" do
+      open_reply
+      positions = <<~JS
+        Array.from(
+          document.querySelectorAll(
+            "#{post_selector} nav.post-controls .actions > :not(.discourse-reactions-actions-button-shim)",
+          ),
+        ).map((el) => Math.round(el.getBoundingClientRect().left))
+      JS
+      before = page.evaluate_script(positions)
+      expect(before.size).to be > 1
+      find("#{post_selector} .discourse-reactions-reaction-button").hover
+      expect(page).to have_css(open_row)
+      expect(page.evaluate_script(positions)).to eq(before)
+    end
+
     it "scrolls a row that doesn't fit with the mouse wheel" do
       SiteSetting.discourse_reactions_enabled_reactions +=
         "|grinning|smiley|smile|grin|joy|wink|blush|innocent|heart_eyes|star_struck|sunglasses|nerd_face"
@@ -1230,6 +1302,70 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
       find(button).click
       expect(page).to have_no_css(open_row)
       expect(page).to have_css("#{post_selector} .post-action-menu__copy-link")
+      expect_no_theme_errors
+    end
+
+    # A tablet or an unfolded phone: a touch screen in the desktop layout.
+    # Every button stayed on the line beside the row, which was left one
+    # reaction wide.
+    it "makes room for the row on a touch screen in the desktop layout" do
+      touch = ->(on) do
+        page.driver.with_playwright_page do |pw|
+          pw
+            .context
+            .new_cdp_session(pw)
+            .send_message(
+              "Emulation.setTouchEmulationEnabled",
+              params: on ? { enabled: true, maxTouchPoints: 5 } : { enabled: false },
+            )
+        end
+      end
+      touch.call(true)
+      resize_window(width: 1000, height: 900) do
+        open_reply
+        expect(page).to have_css("html.desktop-view")
+        find("#{post_selector} .post-action-menu__jt-reaction-rollout").click
+        expect(page).to have_css(open_row)
+        expect(page).to have_no_css("#{post_selector} .post-action-menu__copy-link")
+        expect(page).to have_css("#{post_selector} .post-action-menu__reply")
+        # several reactions across, not the one it had (a cell is 2rem)
+        row = box("#{open_row} .discourse-reactions-picker-container")
+        expect(row["right"] - row["left"]).to be > 3 * 32
+      end
+      expect_no_theme_errors
+    ensure
+      touch&.call(false)
+    end
+
+    # A laptop with a touchscreen: its mouse is the main pointer, so the
+    # media queries see no touch screen. What the last press was made with
+    # decides.
+    it "makes room for the row while a laptop's touchscreen is in use" do
+      press_with = ->(type) do
+        page.execute_script(
+          "document.body.dispatchEvent(new PointerEvent('pointerdown', " \
+            "{ pointerType: #{type.to_json}, bubbles: true }))",
+        )
+      end
+      button = "#{post_selector} .post-action-menu__jt-reaction-rollout"
+      resize_window(width: 1000, height: 900) do
+        open_reply
+        expect(page).to have_css("html.desktop-view")
+        expect(page).to have_no_css(button)
+
+        press_with.call("touch")
+        expect(page).to have_css(button)
+        # a script's click: a real one is the mouse's, and the mouse hides it
+        page.execute_script("document.querySelector(#{button.to_json}).click()")
+        expect(page).to have_css(open_row)
+        expect(page).to have_no_css("#{post_selector} .post-action-menu__copy-link")
+        expect(page).to have_css("#{post_selector} .post-action-menu__reply")
+        row = box("#{open_row} .discourse-reactions-picker-container")
+        expect(row["right"] - row["left"]).to be > 3 * 32
+
+        press_with.call("mouse")
+        expect(page).to have_no_css(button)
+      end
       expect_no_theme_errors
     end
 

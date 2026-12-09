@@ -35,18 +35,31 @@
   padding-top: 2.75rem;
 }
 
-// jtech-tools' REQ-PM is a btn-small; on the card it sits under Message and
-// Follow, which core sizes from 1rem, so it came out a size smaller and 8px
-// shorter. It takes their text size and padding.
+// jtech-tools' REQ-PM is a btn-small; on the card it sits beside core's
+// icon-only controls, which are square at --usercard-button-width (2.3em + 2px).
+// Match their font size and give every control button the same height.
+.user-card .usercard-controls .btn {
+  height: var(--usercard-button-width, 2.3em);
+  font-size: var(--font-0);
+}
+
 .user-card .usercard-controls .reqpm-user-button.btn {
   padding: 0.5em 0.65em;
-  font-size: var(--font-0);
 }
 
 // Full-height slide-in panels (phones, narrow windows) sit against the
 // screen edge: no rounded corners there.
 .menu-panel.slide-in {
   border-radius: 0;
+}
+
+// In the app on an iPad (DiscourseHub or an installed PWA) core puts its
+// back/forward bar across the top and moves the header below it, but leaves
+// slide-in menus at the top of the screen: the bar covered their first row,
+// the sidebar's Market and Home.
+html.footer-nav-ipad .menu-panel.slide-in {
+  top: var(--footer-nav-height);
+  height: calc(100dvh - var(--footer-nav-height));
 }
 
 .d-modal__container {

@@ -659,10 +659,18 @@ after_initialize do
         args[:raw],
       )
     armed_key = DiscourseModCategories::POST_WHISPER_ARMED_PARAM
+    # The client's own flag only counts while whispers can be written, as in
+    # Whisper.prepare_new_post!. With them off it would still have marked the
+    # queued copy a whisper, hiding a post that comes out public from
+    # reviewers and from the reports chat.
     armed =
-      ::ActiveModel::Type::Boolean.new.cast(DiscourseModCategories::Whisper.opt(args, armed_key))
+      DiscourseModCategories::Whisper.enabled? &&
+        ::ActiveModel::Type::Boolean.new.cast(DiscourseModCategories::Whisper.opt(args, armed_key))
     if armed || DiscourseModCategories::Whisper.answered_whispers(stub, {}, user).any?
       args[armed_key] = "true"
+    else
+      args.delete(armed_key)
+      args.delete(armed_key.to_sym)
     end
     nil
   rescue StandardError => e
@@ -715,7 +723,7 @@ after_initialize do
   add_to_serializer(
     :topic_view,
     :mod_whisper_participant_ids,
-    include_condition: -> { SiteSetting.mod_whisper_enabled && scope.is_staff? },
+    include_condition: -> { DiscourseModCategories::Whisper.enabled? && scope.is_staff? },
   ) do
     raw = object.topic.custom_fields[DiscourseModCategories::TOPIC_WHISPER_PARTICIPANTS_FIELD]
     DiscourseModCategories::Whisper.normalize_ids(raw)
@@ -1393,11 +1401,45 @@ after_initialize do
 
         # The bell's list, narrowed to the notifications the block picks for
         # the user (the one whose notifications are shown).
-        def render_filtered_index(type)
+        def render_filtered_index(type, &block)
           user = mod_notifications_user
           limit = 60
+
+          if defined?(::Notification::Feed)
+            state =
+              ::Notification::Feed::READ_STATES.keys.find { |name| name.to_s == params[:filter] }
+            page =
+              ::Notification::Feed
+                .new(user, viewer: guardian)
+                .page(limit: limit, before: page_cursor, state: state) do |list|
+                  list.merge(block.call(user))
+                end
+            notifications = ::Notification.populate_acting_user(page.notifications)
+
+            json = {
+              notifications: serialize_data(notifications, ::NotificationSerializer),
+              seen_notification_id: user.seen_notification_id,
+            }
+
+            if page.cursor
+              created_at, id = page.cursor
+              json[:load_more_notifications] = notifications_path(
+                username: user.username,
+                before_created_at:
+                  created_at.iso8601(::NotificationsController::MICROSECOND_DIGITS),
+                before_id: id,
+                limit: limit,
+                filter: state,
+                type: type,
+              )
+            end
+
+            user.publish_notifications_state if user == current_user && !@readonly_mode
+            return render_json_dump(json)
+          end
+
           offset = params[:offset].to_i
-          scope = yield(user).visible.includes(:topic).order(created_at: :desc)
+          scope = block.call(user).visible.includes(:topic).order(created_at: :desc)
 
           scope = scope.where(read: true) if params[:filter] == "read"
           scope = scope.where(read: false) if params[:filter] == "unread"
