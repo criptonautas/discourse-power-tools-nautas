@@ -117,6 +117,28 @@ RSpec.describe "Dumbcourse app page" do
       )
     end
 
+    it "lists only the reactions the member's trust level unlocked" do
+      SiteSetting.jtech_enabled = true
+      SiteSetting.discourse_reactions_enabled = true
+      SiteSetting.discourse_reactions_enabled_reactions = "+1|laughing|trophy"
+      SiteSetting.jtech_reaction_levels_enabled = true
+      SiteSetting.jtech_reaction_levels_tl3 = "trophy"
+
+      user.update!(trust_level: TrustLevel[1])
+      sign_in(user)
+      get "/dumb/"
+      expect(boot_data.dig("reactions", "list")).to eq(%w[+1 laughing])
+
+      user.update!(trust_level: TrustLevel[3])
+      get "/dumb/"
+      expect(boot_data.dig("reactions", "list")).to eq(%w[+1 laughing trophy])
+
+      SiteSetting.jtech_reaction_levels_enabled = false
+      user.update!(trust_level: TrustLevel[1])
+      get "/dumb/"
+      expect(boot_data.dig("reactions", "list")).to eq(%w[+1 laughing trophy])
+    end
+
     it "has no user for signed-out visitors" do
       get "/dumb/"
       expect(response.status).to eq(200)
@@ -315,6 +337,63 @@ RSpec.describe "Dumbcourse app page" do
       sign_in(user)
       get "/dumb/"
       expect(boot_data["modElectionsEnabled"]).to eq(false)
+    end
+  end
+
+  describe "gtscribe dictation" do
+    before do
+      SiteSetting.jtech_enabled = true
+      SiteSetting.gtscribe_enabled = true
+      SiteSetting.gtscribe_relay_url = "wss://relay.example/gtscribe/ws"
+      SiteSetting.gtscribe_locale = "he_IL"
+    end
+
+    it "gives the reader the relay and lets the page connect to it" do
+      sign_in(user)
+      get "/dumb/"
+
+      expect(boot_data["gtscribe"]).to eq(
+        "url" => "wss://relay.example/gtscribe/ws",
+        "locale" => "he_IL",
+      )
+      expect(response.headers["Content-Security-Policy"]).to include(
+        "connect-src 'self' wss://relay.example/gtscribe/ws;",
+      )
+    end
+
+    it "gives the reader a pass for the relay when the forum shares a secret with it" do
+      SiteSetting.gtscribe_pass_secret = "a secret shared with the relay"
+      sign_in(user)
+      get "/dumb/"
+
+      expiry, member, address, signature = boot_data["gtscribe"]["pass"].split("_")
+      expect(expiry.to_i).to be > 11.hours.from_now.to_i
+      expect(member).to eq(user.id.to_s)
+      expect(signature).to eq(
+        OpenSSL::HMAC.hexdigest(
+          "SHA256",
+          "a secret shared with the relay",
+          "gtscribe-pass:#{expiry}:#{user.id}:#{address}",
+        ),
+      )
+    end
+
+    it "gives nothing to a reader outside the allowed groups" do
+      SiteSetting.gtscribe_allowed_groups = Fabricate(:group).id.to_s
+      sign_in(user)
+      get "/dumb/"
+
+      expect(boot_data["gtscribe"]).to be_nil
+      expect(response.headers["Content-Security-Policy"]).to include("connect-src 'self';")
+    end
+
+    it "keeps a relay URL that would change the policy out of it" do
+      SiteSetting.gtscribe_relay_url = "wss://relay.example; script-src *"
+      sign_in(user)
+      get "/dumb/"
+
+      expect(boot_data["gtscribe"]).to be_nil
+      expect(response.headers["Content-Security-Policy"]).not_to include("script-src *")
     end
   end
 end

@@ -1,0 +1,43 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "gtscribe dictation" do
+  fab!(:user) { Fabricate(:user, trust_level: TrustLevel[1]) }
+  fab!(:group)
+  fab!(:category)
+
+  before do
+    SiteSetting.jtech_enabled = true
+    SiteSetting.gtscribe_enabled = true
+    SiteSetting.gtscribe_relay_url = "wss://relay.example/gtscribe/ws"
+    SiteSetting.gtscribe_allowed_groups = ""
+  end
+
+  it "shows the dictation button in the editor's corner for an allowed user, not in the toolbar" do
+    sign_in(user)
+    visit("/latest")
+    find("#create-topic").click
+    expect(page).to have_css(".d-editor-textarea-wrapper .gtscribe-editor-mic__button")
+    expect(page).to have_no_css(".d-editor-button-bar .gtscribe-button")
+    expect(page).to have_no_css(".gtscribe-editor-mic__listening")
+  end
+
+  it "hides the dictation button when the user is not in gtscribe_allowed_groups" do
+    SiteSetting.gtscribe_allowed_groups = group.id.to_s
+    sign_in(user)
+    visit("/latest")
+    find("#create-topic").click
+    expect(page).to have_css(".d-editor-button-bar")
+    expect(page).to have_no_css(".gtscribe-editor-mic__button")
+  end
+
+  it "hides the dictation button when the relay URL is blank" do
+    SiteSetting.gtscribe_relay_url = ""
+    sign_in(user)
+    visit("/latest")
+    find("#create-topic").click
+    expect(page).to have_css(".d-editor-button-bar")
+    expect(page).to have_no_css(".gtscribe-editor-mic__button")
+  end
+end

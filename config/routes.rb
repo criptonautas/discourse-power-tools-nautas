@@ -87,6 +87,11 @@ Discourse::Application.routes.append do
   get "/disteleplus" => "discourse_disteleplus/conversation#page"
 end
 
+# ── gtscribe dictation ───────────────────────────────────────────────────
+Discourse::Application.routes.append do
+  get "/gtscribe/pass" => "discourse_gtscribe/pass#show", :defaults => { format: :json }
+end
+
 # ── REQ-PM (contact exchange) ─────────────────────────────────────────────
 Discourse::Application.routes.append do
   scope "/jtech-reqpm", module: "discourse_reqpm", as: :reqpm, defaults: { format: :json } do
@@ -262,4 +267,60 @@ Discourse::Application.routes.append do
 
   # Ember entry point (hard loads and links from notifications).
   get "/elections" => "discourse_mod_elections/elections#page"
+end
+
+# ── Ads (lib/discourse_jtech_ads.rb) ────────────────────────────────────────
+# A neutral path: blockers match "ad"-like URLs.
+Discourse::Application.routes.append do
+  get "/jtech-lines/votes" => "discourse_jtech_ads/previews#votes", :defaults => { format: :json }
+  get "/jtech-lines/preview" => "discourse_jtech_ads/previews#index", :defaults => { format: :json }
+  post "/jtech-lines/preview" => "discourse_jtech_ads/previews#create",
+       :defaults => {
+         format: :json,
+       }
+  get "/jtech-lines/preview/:token" => "discourse_jtech_ads/previews#show",
+      :constraints => {
+        token: /[0-9a-f]{24}/,
+      },
+      :defaults => {
+        format: :json,
+      }
+  put "/jtech-lines/:key" => "discourse_jtech_ads/votes#update",
+      :constraints => {
+        key: /[0-9a-f]{12}/,
+      },
+      :defaults => {
+        format: :json,
+      }
+end
+
+# ── Discord chat ───────────────────────────────────────────────────────────
+Discourse::Application.routes.append do
+  # Discord's Interactions Endpoint URL for the server's slash commands.
+  # No session; each request is signed with the app's Ed25519 key.
+  post "/discord-chat/interactions" => "discourse_discord_chat/interactions#create",
+       :defaults => {
+         format: :json,
+       }
+  # Discord's Linked Roles Verification URL, and where its sign-in returns.
+  get "/discord-chat/link" => "discourse_discord_chat/link#start"
+  get "/discord-chat/link/callback" => "discourse_discord_chat/link#callback"
+end
+
+# ── Member subdomains ──────────────────────────────────────────────────────
+Discourse::Application.routes.append do
+  scope "/jtech-subdomains",
+        module: "discourse_member_subdomains",
+        as: :member_subdomains,
+        defaults: {
+          format: :json,
+        } do
+    get "/" => "subdomains#index"
+    post "/" => "subdomains#create"
+    put "/:id" => "subdomains#update"
+    delete "/:id" => "subdomains#destroy"
+    post "/mcp" => "mcp#handle"
+  end
+
+  get "/subdomains" => "discourse_member_subdomains/subdomains#page"
 end
