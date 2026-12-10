@@ -1128,6 +1128,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     try_until_success { expect(page.evaluate_script(background)).to eq("rgb(255, 255, 255)") }
 
     # and back to dark: the previewed palette, not the one the page loaded with
+    expect(page).to have_no_css(".interface-color-selector__light-option")
     find(".interface-color-selector").click
     find(".interface-color-selector__dark-option").click
     try_until_success { expect(page.evaluate_script(background)).to eq("rgb(22, 22, 22)") }
