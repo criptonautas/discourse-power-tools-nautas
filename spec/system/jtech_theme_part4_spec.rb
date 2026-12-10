@@ -69,13 +69,13 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
         "Intro.\n\n## Setup\n\n#{section}\n\n## Install\n\n#{section}\n\n## Done\n\n#{section}",
       )
       # about 1000px wide, the timeline's column is under 100px
-      page.driver.with_playwright_page { |pw| pw.set_viewport_size(width: 1000, height: 900) }
+      page.driver.with_browser_page { |pw| pw.set_viewport_size(width: 1000, height: 900) }
       visit(guide.relative_url)
       expect(page).to have_css("#post_1 .cooked details.jt-toc-inline")
       expect(page).to have_css(".topic-navigation .timeline-scrollarea-wrapper")
       expect(page).to have_no_css(".jt-toc")
     ensure
-      page.driver.with_playwright_page { |pw| pw.set_viewport_size(width: 1400, height: 1400) }
+      page.driver.with_browser_page { |pw| pw.set_viewport_size(width: 1400, height: 1400) }
     end
 
     it "leaves the card out behind the login gate", mobile: true do
@@ -230,7 +230,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     end
 
     def open_thread
-      page.driver.with_playwright_page { |pw| pw.emulate_media(colorScheme: "dark") }
+      page.driver.with_browser_page { |pw| pw.emulate_media(colorScheme: "dark") }
       sign_in(member)
       visit("/t/#{thread.slug}/#{thread.id}/#{answer.post_number}")
       expect(page).to have_css("#post_#{answer.post_number} .reply-to-tab", text: asker.username)
@@ -441,7 +441,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     # browser here isn't iPadOS, so the spec sets the class core adds there.
     it "starts the slide-in menu below the iPad app's top bar" do
       sign_in(member)
-      page.driver.with_playwright_page { |pw| pw.set_viewport_size(width: 744, height: 1100) }
+      page.driver.with_browser_page { |pw| pw.set_viewport_size(width: 744, height: 1100) }
       visit("/latest")
       page.execute_script("document.documentElement.classList.add('footer-nav-ipad')")
       find(".d-header .btn-sidebar-toggle").click
@@ -455,7 +455,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
       expect(first_link).to be >= bar
       expect_no_theme_errors
     ensure
-      page.driver.with_playwright_page { |pw| pw.set_viewport_size(width: 1400, height: 1400) }
+      page.driver.with_browser_page { |pw| pw.set_viewport_size(width: 1400, height: 1400) }
     end
 
     # Core lines the timeline up on the left of its column, so it stopped
@@ -807,12 +807,17 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     padding = "getComputedStyle(document.querySelector('#{stat}')).paddingLeft"
     expect(page.evaluate_script(padding)).to eq("0px")
 
-    page.driver.with_playwright_page { |pw| pw.emulate_media(forcedColors: "active") }
+    page.driver.with_browser_page do |pw|
+      pw.command(
+        "Emulation.setEmulatedMedia",
+        { features: [{ name: "forced-colors", value: "active" }] },
+      )
+    end
     expect(page.evaluate_script(padding)).not_to eq("0px")
   end
 
   it "shows the dark palette when the browser prefers dark" do
-    page.driver.with_playwright_page { |pw| pw.emulate_media(colorScheme: "dark") }
+    page.driver.with_browser_page { |pw| pw.emulate_media(colorScheme: "dark") }
     sign_in(member)
     visit("/latest")
     expect(page).to have_css(".jt-card")
@@ -833,7 +838,12 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     visit(topic.relative_url)
     expect(page).to have_css(".topic-post .cooked")
     expect(page).to have_css(".sidebar-wrapper")
-    page.driver.with_playwright_page { |pw| pw.emulate_media(colorScheme: "dark", media: "print") }
+    page.driver.with_browser_page do |pw|
+      pw.command(
+        "Emulation.setEmulatedMedia",
+        { media: "print", features: [{ name: "prefers-color-scheme", value: "dark" }] },
+      )
+    end
     text, sidebar, left = page.evaluate_script(<<~JS)
       [
         getComputedStyle(document.querySelector(".topic-post .cooked")).color,
@@ -841,7 +851,9 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
         Math.round(document.querySelector("#main-outlet").getBoundingClientRect().left),
       ]
     JS
-    page.driver.with_playwright_page { |pw| pw.emulate_media(media: "screen") }
+    page.driver.with_browser_page do |pw|
+      pw.command("Emulation.setEmulatedMedia", { media: "screen" })
+    end
     expect(text).to eq("rgb(0, 0, 0)")
     expect(sidebar).to eq("none")
     expect(left).to be < 50
@@ -894,7 +906,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     expect(page).to have_css(".jt-card")
     expect(page.evaluate_script(contrast)).to eq({})
 
-    page.driver.with_playwright_page { |pw| pw.emulate_media(colorScheme: "dark") }
+    page.driver.with_browser_page { |pw| pw.emulate_media(colorScheme: "dark") }
     visit("/latest")
     expect(page).to have_css(".jt-card")
     expect(page.evaluate_script(contrast)).to eq({})
@@ -932,7 +944,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
   # Dim's #161616, and the forum takes Discourse's look (html.jt-vanilla),
   # Font Awesome icons included
   it "lets people pick Discourse Dark, stock Discourse on soft greys" do
-    page.driver.with_playwright_page { |pw| pw.emulate_media(colorScheme: "dark") }
+    page.driver.with_browser_page { |pw| pw.emulate_media(colorScheme: "dark") }
     sign_in(member)
     preferences = PageObjects::Pages::UserPreferencesInterface.new.visit(member)
     dark = PageObjects::Components::SelectKit.new(".dark-color-scheme .select-kit")
@@ -1096,7 +1108,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
   it "switches to light after a dark palette was previewed in preferences" do
     SiteSetting.interface_color_selector = "sidebar_footer"
     member.user_option.update!(interface_color_mode: UserOption::DARK_MODE)
-    page.driver.with_playwright_page { |pw| pw.emulate_media(colorScheme: "dark") }
+    page.driver.with_browser_page { |pw| pw.emulate_media(colorScheme: "dark") }
     sign_in(member)
     PageObjects::Pages::UserPreferencesInterface.new.visit(member)
     dark = PageObjects::Components::SelectKit.new(".dark-color-scheme .select-kit")
@@ -1116,6 +1128,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     try_until_success { expect(page.evaluate_script(background)).to eq("rgb(255, 255, 255)") }
 
     # and back to dark: the previewed palette, not the one the page loaded with
+    expect(page).to have_no_css(".interface-color-selector__light-option")
     find(".interface-color-selector").click
     find(".interface-color-selector__dark-option").click
     try_until_success { expect(page.evaluate_script(background)).to eq("rgb(22, 22, 22)") }
@@ -1270,7 +1283,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
         expect(row_scrolls?).to eq(true)
         find("#{open_row} .pickable-reaction.laughing").hover
         scrolled = page.evaluate_script("window.scrollY")
-        page.driver.with_playwright_page { |pw| pw.mouse.wheel(0, 300) }
+        page.driver.with_browser_page { |pw| pw.mouse.wheel(0, 300) }
         try_until_success do
           expect(
             page.evaluate_script(
@@ -1310,7 +1323,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     # reaction wide.
     it "makes room for the row on a touch screen in the desktop layout" do
       touch = ->(on) do
-        page.driver.with_playwright_page do |pw|
+        page.driver.with_browser_page do |pw|
           pw
             .context
             .new_cdp_session(pw)
@@ -1329,8 +1342,11 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
         expect(page).to have_no_css("#{post_selector} .post-action-menu__copy-link")
         expect(page).to have_css("#{post_selector} .post-action-menu__reply")
         # several reactions across, not the one it had (a cell is 2rem)
-        row = box("#{open_row} .discourse-reactions-picker-container")
-        expect(row["right"] - row["left"]).to be > 3 * 32
+        # the row widens once the other buttons have stepped aside
+        try_until_success do
+          row = box("#{open_row} .discourse-reactions-picker-container")
+          expect(row["right"] - row["left"]).to be > 3 * 32
+        end
       end
       expect_no_theme_errors
     ensure
@@ -1360,8 +1376,11 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
         expect(page).to have_css(open_row)
         expect(page).to have_no_css("#{post_selector} .post-action-menu__copy-link")
         expect(page).to have_css("#{post_selector} .post-action-menu__reply")
-        row = box("#{open_row} .discourse-reactions-picker-container")
-        expect(row["right"] - row["left"]).to be > 3 * 32
+        # the row widens once the other buttons have stepped aside
+        try_until_success do
+          row = box("#{open_row} .discourse-reactions-picker-container")
+          expect(row["right"] - row["left"]).to be > 3 * 32
+        end
 
         press_with.call("mouse")
         expect(page).to have_no_css(button)
