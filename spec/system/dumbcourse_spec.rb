@@ -234,8 +234,10 @@ RSpec.describe "Dumbcourse" do
         shot("04_latest")
         press(:enter)
         expect(page).to have_css(".post[data-n='1']")
+        # the topic's keys work once the right soft key says Options
+        expect(page).to have_css("#softkeys .sk-right", text: "Options")
         press(:right)
-        expect(focused_key).to eq("p1")
+        expect(page).to have_css("[data-key='p1']:focus")
         press(:enter)
         expect(page).to have_css(".sheet-title", text: "#1")
         shot("05_post_sheet")
