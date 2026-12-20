@@ -10,7 +10,6 @@ RSpec.describe "Category types in the site data" do
 
   before do
     SiteSetting.jtech_enabled = true
-    SiteSetting.enable_simplified_category_creation = true
     Site.clear_cache
   end
 

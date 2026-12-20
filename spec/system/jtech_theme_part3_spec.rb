@@ -400,11 +400,10 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     expect_no_theme_errors
   end
 
-  # hide_lock_icons hid every lock in a sidebar link, the Security link's own
-  # icon among them (user navigation in the sidebar); and the device menu on
-  # that page was a 12rem empty box, as wide as the page's text dropdowns
+  # hide_lock_icons hides private categories' padlocks without hiding the
+  # Security tab's own lock icon; and the device menu on that page used to be
+  # a 12rem empty box, as wide as the page's text dropdowns
   it "keeps the Security link's lock, hides a private category's, and a compact device menu" do
-    SiteSetting.sidebar_user_navigation = true
     group = Fabricate(:group).tap { |g| g.add(admin) }
     private_category = Fabricate(:private_category, group: group, name: "Inner circle")
     SidebarSectionLink.create!(user: admin, linkable: private_category)
@@ -423,7 +422,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     ).to eq("none")
 
     visit("/u/#{admin.username}/preferences/security")
-    lock = ".sidebar-section-link[data-link-name='user-nav-preferences-security'] .prefix-icon"
+    lock = ".user-nav__preferences-security .d-icon-lock"
     expect(page).to have_css(lock)
     expect(page).to have_css(".pref-auth-tokens .auth-token-dropdown")
     width = page.evaluate_script(<<~JS)
