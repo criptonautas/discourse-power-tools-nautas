@@ -1,0 +1,9 @@
+lint:
+  image: node:22-bookworm
+  script:
+  - corepack enable
+  - pnpm install --frozen-lockfile
+  - pnpm lint:dumbcourse
+  - pnpm lint:theme
+  - pnpm lint:scripts
+  - pnpm lint:languages
