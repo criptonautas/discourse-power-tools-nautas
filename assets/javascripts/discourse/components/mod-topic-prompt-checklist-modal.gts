@@ -263,7 +263,7 @@ export default class ModTopicPromptChecklistModal extends Component<ModTopicProm
       this.topic.set("mod_topic_reply_prompt", null);
       this.topic.set("mod_topic_reply_prompt_max_tl", null);
       this.toasts.success({
-        duration: 3000,
+        duration: "short",
         data: {
           message: i18n(
             "discourse_mod_categories.topic_prompt_checklist.saved_toast"
@@ -297,7 +297,7 @@ export default class ModTopicPromptChecklistModal extends Component<ModTopicProm
       this.fromLegacy = false;
       this.topic.set("mod_topic_prompt_checklist", null);
       this.toasts.success({
-        duration: 3000,
+        duration: "short",
         data: {
           message: i18n(
             "discourse_mod_categories.topic_prompt_checklist.cleared_toast"

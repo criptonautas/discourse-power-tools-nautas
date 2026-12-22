@@ -84,7 +84,7 @@ export default class ModUserSlowMode extends Component<ModUserSlowModeSignature>
           );
           this.user.set("mod_slow_mode", null);
           this.toasts.success({
-            duration: 3000,
+            duration: "short",
             data: {
               message: i18n("discourse_mod_categories.slow_mode.lifted"),
             },

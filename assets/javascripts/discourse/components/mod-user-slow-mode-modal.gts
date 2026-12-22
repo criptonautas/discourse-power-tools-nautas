@@ -168,7 +168,7 @@ export default class ModUserSlowModeModal extends Component<ModUserSlowModeModal
       );
       this.user.set("mod_slow_mode", result.slow_mode);
       this.toasts.success({
-        duration: 3000,
+        duration: "short",
         data: { message: i18n("discourse_mod_categories.slow_mode.saved") },
       });
       this.args.closeModal();

@@ -1014,8 +1014,8 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     # The prompt was a dashed card, which read as an empty slot; and Solved's
     # Me too a full bordered button beside the reaction counts
     it "keeps the first-reply prompt to a line, and Me too to a small pill" do
-      category.custom_fields["enable_accepted_answers"] = "true"
-      category.save_custom_fields(true)
+      category.enable_accepted_answers = true
+      category.save!
       lonely_topic.update!(category: category)
       SiteSetting.solved_enabled = true
       SiteSetting.enable_solved_shared_issues = true
