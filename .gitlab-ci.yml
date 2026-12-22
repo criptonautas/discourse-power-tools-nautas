@@ -1,5 +1,10 @@
+stages: [lint, test]
+
 lint:
+  stage: lint
   image: node:22-bookworm
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "schedule"'
   script:
   - corepack enable
   - pnpm install --frozen-lockfile
@@ -7,3 +12,100 @@ lint:
   - pnpm lint:theme
   - pnpm lint:scripts
   - pnpm lint:languages
+
+# A Discourse checkout with this plugin in it, its services running and its database migrated.
+.discourse:
+  stage: test
+  needs: []
+  image: discourse/discourse_test:slim-browsers
+  timeout: 90m
+  variables:
+    DISCOURSE_REF: latest
+    RAILS_ENV: test
+    PGUSER: discourse
+    PGPASSWORD: discourse
+    RUBY_GLOBAL_METHOD_CACHE_SIZE: "131072"
+    CHEAP_SOURCE_MAPS: "1"
+    USES_PARALLEL_DATABASES: "false"
+    PARALLEL_TEST_PROCESSORS: "1"
+    LOAD_PLUGINS: "1"
+    CAPYBARA_DEFAULT_MAX_WAIT_TIME: "10"
+    MINIO_RUNNER_INSTALL_DIR: /home/discourse/.minio_runner
+  before_script:
+    - git config --global user.email ci@ci.invalid && git config --global user.name CI && git config --global --add safe.directory '*'
+    - git clone -q --depth 1 --branch "$DISCOURSE_REF" https://github.com/discourse/discourse.git /tmp/discourse
+    # Lowercase: Discourse names the stylesheet after the directory, and its route takes only [-a-z0-9_]
+    - mkdir /tmp/discourse/plugins/jtech-tools && git archive HEAD | tar -x -C /tmp/discourse/plugins/jtech-tools
+    - cd /tmp/discourse
+    - (redis-server /etc/redis/redis.conf > /tmp/redis.log 2>&1 &)
+    - chown -R postgres /var/run/postgresql
+    - sudo -E -u postgres script/start_test_db.rb
+    - sudo -u postgres psql -c "CREATE ROLE $PGUSER LOGIN SUPERUSER PASSWORD '$PGPASSWORD';"
+    - bundle config --local path "$CI_PROJECT_DIR/.gems" && bundle config --local deployment true && bundle config --local without development
+    - bundle install --jobs 4 --quiet
+    - pnpm install --frozen-lockfile --silent
+    - if [ -n "${BROWSER:-}" ]; then pnpm playwright install --with-deps --no-shell chromium >/dev/null; fi
+    - bin/rake db:create db:migrate > /tmp/migrate.log 2>&1 || { tail -60 /tmp/migrate.log; exit 1; }
+    - |
+      if [ -n "${BROWSER:-}" ]; then
+        export DISCOURSE_DOWNLOAD_PRE_BUILT_ASSETS=$(bin/rails runner 'puts(Discourse.has_needed_version?(Discourse::VERSION::STRING, "2026.3.0-latest") ? 1 : 0)')
+        EMBER_ENV=development script/assemble_ember_build.rb
+        printf '127.0.0.1 minio.local\n127.0.0.1 discoursetest.minio.local\n' >> /etc/hosts
+      fi
+  after_script:
+    - mkdir -p "$CI_PROJECT_DIR/screenshots" && cp /tmp/discourse/tmp/capybara/*.png "$CI_PROJECT_DIR/screenshots/" 2>/dev/null || true
+  cache:
+    key: gems
+    paths: [.gems]
+  artifacts:
+    when: on_failure
+    paths: [screenshots]
+    expire_in: 7 days
+
+backend_tests:
+  extends: .discourse
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "schedule"'
+      changes: ["**/*.rb", "config/**/*", "db/**/*", "sub_plugins/**/*", .gitlab-ci.yml]
+  script:
+    - bundle exec rspec --format progress $(find plugins/jtech-tools/spec plugins/jtech-tools/sub_plugins -name '*_spec.rb' -not -path '*/system/*')
+
+# Two halves at once: the theme's own specs, and everything else that needs a browser.
+system_tests:
+  extends: .discourse
+  variables:
+    BROWSER: "1"
+  parallel:
+    matrix:
+      - PART: [theme, features]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "schedule"'
+      changes: ["themes/**/*", "assets/**/*", "spec/system/**/*", "config/locales/client.*.yml", package.json, pnpm-lock.yaml, .gitlab-ci.yml]
+  script:
+    - |
+      cd plugins/jtech-tools/spec/system
+      theme=$(ls jtech_theme_*_spec.rb)
+      rest=$(ls *_spec.rb | grep -vE '^(jtech_theme_|ads_remover_|.*screenshots)')
+      cd /tmp/discourse
+      if [ "$PART" = theme ]; then files=$theme; export JTECH_THEME_SPECS=1; else files=$rest; fi
+      bundle exec rspec --format documentation $(printf "plugins/jtech-tools/spec/system/%s " $files)
+
+# The published "JTech Ad Remover" extension at its latest commit against the ad space, every day.
+# A failure means a new version of theirs gets past jt-lines-fallback.gts.
+ad_remover:
+  extends: .discourse
+  variables:
+    BROWSER: "1"
+    JTECH_THEME_SPECS: "1"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+      allow_failure: true
+  script:
+    - |
+      if ! GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://github.com/the-curious-2025/jtech-ad-remover.git /tmp/ad-remover; then
+        echo "The ad remover's repository isn't public any more; nothing to check."; exit 0
+      fi
+      echo "Ad remover at $(git -C /tmp/ad-remover rev-parse --short HEAD)"
+      JTECH_AD_REMOVER_DIR=/tmp/ad-remover bundle exec rspec --format documentation plugins/jtech-tools/spec/system/ads_remover_spec.rb
