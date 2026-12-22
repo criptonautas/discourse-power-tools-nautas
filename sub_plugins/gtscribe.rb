@@ -50,3 +50,7 @@ module ::DiscourseGtscribe
     nil
   end
 end
+
+after_initialize do
+  add_to_serializer(:current_user, :can_use_gtscribe) { ::DiscourseGtscribe.allowed_for?(object) }
+end

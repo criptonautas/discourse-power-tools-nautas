@@ -15,14 +15,13 @@ interface GtscribeSiteSettings {
   jtech_enabled?: boolean;
   gtscribe_enabled?: boolean;
   gtscribe_relay_url?: string;
-  gtscribe_allowed_groups?: string;
   gtscribe_locale?: string;
   gtscribe_clean?: boolean;
   gtscribe_button_icon?: string;
 }
 
 interface GtscribeUser {
-  groups?: { id: number }[];
+  can_use_gtscribe?: boolean;
 }
 
 interface ToolbarSelection {
@@ -76,18 +75,7 @@ export default {
     const user = container.lookup(
       "service:current-user"
     ) as GtscribeUser | null;
-    if (!user) {
-      return;
-    }
-
-    const groups = (siteSettings.gtscribe_allowed_groups || "")
-      .split("|")
-      .filter(Boolean)
-      .map(Number);
-    if (
-      groups.length &&
-      !user.groups?.some((group) => groups.includes(group.id))
-    ) {
+    if (!user?.can_use_gtscribe) {
       return;
     }
 

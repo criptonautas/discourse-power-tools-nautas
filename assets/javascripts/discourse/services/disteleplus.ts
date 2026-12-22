@@ -20,7 +20,7 @@ export type DisteleplusCurrentUser = User & {
   moderator: boolean;
   staff: boolean;
   can_access_disteleplus?: boolean;
-  groups?: { name: string }[];
+  visibleGroups?: { name: string }[];
 };
 
 // Core's SiteSettingsService declaration carries no settings; these are the
@@ -744,7 +744,7 @@ export default class DisteleplusService extends Service {
         ""
       ).toLowerCase();
     const groups = new Set(
-      (user.groups || []).map((group) => group.name.toLowerCase())
+      (user.visibleGroups || []).map((group) => group.name.toLowerCase())
     );
     const mentioned =
       [...doc.querySelectorAll("a.mention, span.mention")].some(
