@@ -82,7 +82,7 @@ RSpec.describe "Moving a whisper into another topic" do
   # a whisper. Moving one into a new topic, or ahead of an existing topic's
   # first post, would make it one.
   describe "a whisper as a topic's first post" do
-    let(:refusal) { I18n.t("discourse_mod_categories.whisper.move_first_post_not_allowed") }
+    let(:refusal) { I18n.t("move_posts.first_post_is_whisper") }
 
     it "refuses to start a new topic with a whisper" do
       expect {
