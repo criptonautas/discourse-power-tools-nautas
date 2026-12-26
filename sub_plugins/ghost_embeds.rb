@@ -14,7 +14,23 @@ end
 
 require_relative "../lib/discourse_ghost_embeds/cleaner"
 require_relative "../lib/discourse_ghost_embeds/topic_embed_extension"
+require_relative "../lib/discourse_ghost_embeds/published_translation"
+require_relative "../lib/discourse_ghost_embeds/translator_extension"
 
 after_initialize do
-  reloadable_patch { TopicEmbed.singleton_class.prepend(DiscourseGhostEmbeds::TopicEmbedExtension) }
+  require_relative "../app/jobs/regular/ghost_embeds_localize"
+
+  reloadable_patch do
+    TopicEmbed.singleton_class.prepend(DiscourseGhostEmbeds::TopicEmbedExtension)
+    TopicEmbed::FetchResponse.include(DiscourseGhostEmbeds::FetchResponseExtension)
+
+    if defined?(::DiscourseAi::Translation)
+      ::DiscourseAi::Translation::PostRawTranslator.prepend(
+        DiscourseGhostEmbeds::PostRawTranslatorExtension,
+      )
+      ::DiscourseAi::Translation::TopicTitleTranslator.prepend(
+        DiscourseGhostEmbeds::TopicTitleTranslatorExtension,
+      )
+    end
+  end
 end
