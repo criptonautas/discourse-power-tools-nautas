@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe "Power Tools Nautas summary email" do
+RSpec.describe UserNotifications do
   fab!(:user) { Fabricate(:user, last_seen_at: 1.month.ago) }
   fab!(:topic) { Fabricate(:topic, created_at: 1.day.ago, title: "Reading a retest step by step") }
   fab!(:first_post) do

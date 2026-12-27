@@ -1,5 +1,5 @@
 #!/usr/bin/env -S node --experimental-strip-types --no-warnings
-// The repo is written in three languages: Ruby, TypeScript and SCSS
+// The repo is written in three languages: Ruby (ERB for emails), TypeScript and SCSS
 // (AGENTS.md). Fails on any tracked file in another language, except build
 // output marked linguist-generated in .gitattributes. Data and docs (YAML,
 // JSON, Markdown, images, fonts) aren't code and don't count.
@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { basename, extname } from "node:path";
 
-const CODE = new Set([".rb", ".rake", ".ts", ".gts", ".mts", ".scss"]);
+const CODE = new Set([".rb", ".erb", ".rake", ".ts", ".gts", ".mts", ".scss"]);
 const DATA = new Set([
   ".md",
   ".yml",
