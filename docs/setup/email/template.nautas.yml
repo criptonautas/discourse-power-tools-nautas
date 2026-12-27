@@ -20,12 +20,13 @@ html: |
         html, body, .jt-page { background-color: #fafafa !important; }
         .jt-card blockquote { border-left-color: #d4d4d4 !important; }
         .jt-card hr { background-color: #ebebeb !important; }
+        .jt-card .digest-topic-title a,
+        .jt-card .popular-post-meta p a,
+        .jt-card .digest-new-topic-title a { color: #1a1a1a !important; }
         .jt-card code { background-color: #f2f2f2 !important; color: #000000 !important; }
         .jt-card pre code { background-color: #fafafa !important; border-color: #ebebeb !important; }
         .jt-card .digest-content-header,
         .jt-card .digest-content-header .with-accent-colors { background-color: #fafafa !important; color: #000000 !important; }
-        .jt-card .popular-post-meta,
-        .jt-card .digest-topic-stats { border-bottom-color: #ebebeb !important; }
         .jt-card .onebox,
         .jt-card .digest-content-header { border-color: #ebebeb !important; }
       </style>
@@ -38,6 +39,9 @@ html: |
           .jt-card td, .jt-card p, .jt-card li, .jt-card span, .jt-card div, .jt-card center,
           .jt-card h1, .jt-card h2, .jt-card h3, .jt-card h4, .jt-card h5, .jt-card h6 { color: #ededed !important; }
           .jt-card a { color: #C89DFF !important; }
+          .jt-card .digest-topic-title a,
+          .jt-card .popular-post-meta p a,
+          .jt-card .digest-new-topic-title a { color: #ffffff !important; }
           .jt-card .notification-date, .jt-card .digest-created-at, .jt-card .digest-topic-stat span,
           .jt-card .digest-new-topic-stat p, .jt-card .previous-discussion, .jt-card .onebox-metadata,
           .jt-card .reply-above-line { color: #8f8f8f !important; }
@@ -53,7 +57,6 @@ html: |
           .jt-card pre code { background-color: #111111 !important; border-color: #1f1f1f !important; }
           .jt-card hr { background-color: #1f1f1f !important; }
           .jt-card .onebox { border-color: #1f1f1f !important; }
-          .jt-card .popular-post-meta, .jt-card .digest-topic-stats { border-bottom-color: #1f1f1f !important; }
         }
       </style>
       <style type="text/css">
