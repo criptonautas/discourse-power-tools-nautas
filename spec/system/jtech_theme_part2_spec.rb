@@ -715,7 +715,8 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     skip("needs discourse-solved") unless defined?(::DiscourseSolved)
     SiteSetting.solved_enabled = true
     SiteSetting.enable_solved_shared_issues = true
-    category.upsert_custom_fields(DiscourseSolved::ENABLE_ACCEPTED_ANSWERS_CUSTOM_FIELD => "true")
+    category.enable_accepted_answers = true
+    category.save!
     DiscourseSolved::AcceptedAnswerCache.reset_accepted_answer_cache
     sign_in(admin)
     visit(topic.relative_url)
