@@ -2070,6 +2070,11 @@ jtech_gtscribe:
     client: true
     depends_on:
       - "gtscribe_enabled"
+  gtscribe_clean:
+    default: false
+    client: true
+    depends_on:
+      - "gtscribe_enabled"
   gtscribe_button_icon:
     default: "microphone-lines"
     client: true
@@ -2080,3 +2085,18 @@ jtech_gtscribe:
     secret: true
     depends_on:
       - "gtscribe_enabled"
+
+# ───────────────────────────────────────────────────────────────────────────
+# Jtech — Dual login (lib/discourse_dual_login, docs/features/dual-login.md)
+# ───────────────────────────────────────────────────────────────────────────
+jtech_dual_login:
+  dual_login_enabled:
+    default: false
+    client: false
+  dual_login_max_accounts:
+    default: 5
+    min: 1
+    max: 20
+    client: false
+    depends_on:
+      - "dual_login_enabled"

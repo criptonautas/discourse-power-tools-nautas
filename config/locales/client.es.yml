@@ -648,6 +648,7 @@ es:
           jtech_mod_checklists: 'Power Tools Nautas — Moderación: Listas'
           jtech_reqpm: Power Tools Nautas — REQ-PM
           jtech_listing_format: Power Tools Nautas — Formato de anuncios
+          jtech_dual_login: Power Tools Nautas — Doble sesión
         reqpm:
           setup_prompt:
             'off': 'Desactivado: no pedir nunca'

@@ -230,7 +230,8 @@ RSpec.describe "Dumbcourse" do
     it "opens a topic, moves post to post, and likes from the post's actions" do
       phone do
         visit "/dumb/"
-        expect(page).to have_css(".row.topic[data-key='t#{topic.id}']:focus")
+        expect(page).to have_css(".row.topic")
+        try_until_success { expect(focused_key).to eq("t#{topic.id}") }
         shot("04_latest")
         press(:enter)
         expect(page).to have_css(".post[data-n='1']")

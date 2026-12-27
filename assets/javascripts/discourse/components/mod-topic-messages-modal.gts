@@ -161,7 +161,7 @@ export default class ModTopicMessagesModal extends Component<ModTopicMessagesMod
       }
       this.appEvents.trigger("discourse-mod:messages-updated", this.topic);
       this.toasts.success({
-        duration: 3000,
+        duration: "short",
         data: {
           message: i18n("discourse_mod_categories.topic_messages.saved_toast"),
         },

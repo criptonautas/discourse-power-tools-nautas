@@ -340,7 +340,7 @@ export default class ModChecklistEditor extends Component<ModChecklistEditorSign
         this.logEntries = result.log;
       }
       this.toasts.success({
-        duration: 3000,
+        duration: "short",
         data: {
           message: i18n(
             "discourse_mod_categories.first_post_checklist.reaccept_done",
@@ -420,7 +420,7 @@ export default class ModChecklistEditor extends Component<ModChecklistEditorSign
         (t) => new TargetedChecklist(t)
       );
       this.toasts.success({
-        duration: 3000,
+        duration: "short",
         data: {
           message: i18n(
             "discourse_mod_categories.first_post_checklist.targeted_saved"

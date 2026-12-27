@@ -256,7 +256,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     sign_in(member)
     visit(topic.relative_url)
     find("html.rtl #topic-footer-buttons .create .d-icon-reply", match: :first).hover
-    page.driver.with_browser_page { |pw| pw.mouse.down }
+    page.driver.with_browser_page { |bp| bp.mouse.down }
     transform = page.evaluate_script(<<~JS)
       getComputedStyle(document.querySelector("#topic-footer-buttons .create .d-icon-reply")).transform
     JS
@@ -375,14 +375,14 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     scale = "getComputedStyle(document.querySelector(#{row.to_json})).scale"
 
     # pressed and held; let go elsewhere, so it doesn't open the topic
-    page.driver.with_browser_page do |pw|
-      pw.mouse.move(x, y)
-      pw.mouse.down
+    page.driver.with_browser_page do |bp|
+      bp.mouse.move(x, y)
+      bp.mouse.down
     end
     try_until_success { expect(page.evaluate_script(scale)).to eq("0.985") }
-    page.driver.with_browser_page do |pw|
-      pw.mouse.move(1, 1)
-      pw.mouse.up
+    page.driver.with_browser_page do |bp|
+      bp.mouse.move(1, 1)
+      bp.mouse.up
     end
     try_until_success { expect(page.evaluate_script(scale)).to eq("none") }
 
@@ -400,9 +400,10 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     expect_no_theme_errors
   end
 
-  # The device menu on the Security page was a 12rem empty box, as wide as the
-  # page's text dropdowns
-  it "hides a private category's lock, and keeps a compact device menu" do
+  # hide_lock_icons hides private categories' padlocks without hiding the
+  # Security tab's own lock icon; and the device menu on that page used to be
+  # a 12rem empty box, as wide as the page's text dropdowns
+  it "keeps the Security link's lock, hides a private category's, and a compact device menu" do
     group = Fabricate(:group).tap { |g| g.add(admin) }
     private_category = Fabricate(:private_category, group: group, name: "Inner circle")
     SidebarSectionLink.create!(user: admin, linkable: private_category)
@@ -421,6 +422,8 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     ).to eq("none")
 
     visit("/u/#{admin.username}/preferences/security")
+    lock = ".user-nav__preferences-security .d-icon-lock"
+    expect(page).to have_css(lock)
     expect(page).to have_css(".pref-auth-tokens .auth-token-dropdown")
     width = page.evaluate_script(<<~JS)
       document.querySelector(".pref-auth-tokens .auth-token-dropdown").getBoundingClientRect().width

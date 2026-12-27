@@ -43,7 +43,7 @@ export default class JtechAdminActions extends Component<JtechAdminActionsSignat
           type: "POST",
         });
         this.toasts.success({
-          duration: 5000,
+          duration: "long",
           data: {
             message: i18n(`admin.jtech_tools.actions.${descriptor.id}.done`),
           },

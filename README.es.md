@@ -20,6 +20,7 @@ El plugin de Discourse detrás de [Criptonautas](https://criptonautas.co): herra
 - **[Búsqueda inteligente](docs/features/smart-search.md).** Cuando una búsqueda encuentra muy poco, vuelve a intentarlo con sinónimos, en el idioma de quien busca (inglés o español).
 - **[Avisos de escritorio](docs/features/popups.md).** Una pequeña tarjeta en la esquina cuando llega una notificación.
 - **[REQ-PM](docs/features/reqpm.md).** Los miembros se piden datos de contacto entre sí y eligen exactamente qué compartir. Desactivado por defecto.
+- **[Doble sesión](docs/features/dual-login.md).** Un administrador vincula cuentas de a dos, y quien tiene cuentas vinculadas mantiene la sesión de ambas en un mismo navegador y cambia entre ellas desde el menú de usuario. Desactivado por defecto.
 
 **En segundo plano**
 
