@@ -636,6 +636,11 @@ en:
       "Ask everyone again". Staff are never asked. Enforced on the server too,
       so Dumbcourse and the API can't skip it; approving a queued post does
       not ask the author.
+    nautas_digest_enabled: Makes the summary email a single list of the top
+      topics, each with its one-line Discourse AI summary, and nothing else (no
+      counts, replies or extra lists). `digest_topics` sets how many. A topic
+      with no summary yet, or a reader who can't see AI summaries on the forum,
+      gets the start of the first post instead.
     mod_topic_prompt_checklist_enabled: Lets moderators attach a blocking
       checklist or single statement to one topic, shown before posting in it.
       Applies to everyone including staff, and can be set to re-prompt on

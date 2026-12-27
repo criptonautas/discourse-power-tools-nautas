@@ -3,6 +3,7 @@
 # kept in one file so upstream merges rarely touch it.
 
 require_relative "../lib/nautas/category_checklist"
+require_relative "../lib/nautas/digest"
 
 Discourse::Application.routes.append do
   scope "/nautas/category-checklist", module: "nautas", defaults: { format: :json } do
@@ -34,7 +35,14 @@ DiscourseJtechBadges.const_set(
     .freeze,
 )
 
+register_modifier(:user_digest_content) do |content, user|
+  NautasDigest.enabled? ? NautasDigest.content(content, user) : content
+end
+
 after_initialize do
+  ::UserNotifications.append_view_path(File.expand_path("../../app/views", __FILE__))
+  ::UserNotifications.helper(::NautasDigest::Helper)
+
   on(:site_setting_changed) do |name|
     if name == :jtech_badges_enabled
       DiscourseJtechBadges::SWITCHES.each_key { |set| DiscourseJtechBadges.refresh!(set) }

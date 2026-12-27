@@ -21,6 +21,7 @@ El plugin de Discourse detrás de [Criptonautas](https://criptonautas.co): herra
 - **[Avisos de escritorio](docs/features/popups.md).** Una pequeña tarjeta en la esquina cuando llega una notificación.
 - **[REQ-PM](docs/features/reqpm.md).** Los miembros se piden datos de contacto entre sí y eligen exactamente qué compartir. Desactivado por defecto.
 - **[Doble sesión](docs/features/dual-login.md).** Un administrador vincula cuentas de a dos, y quien tiene cuentas vinculadas mantiene la sesión de ambas en un mismo navegador y cambia entre ellas desde el menú de usuario. Desactivado por defecto.
+- **Resumen por correo.** El resumen del foro pasa a ser una sola lista con las historias más relevantes, cada una con su resumen de una línea de Discourse AI. Desactivado por defecto.
 
 **En segundo plano**
 

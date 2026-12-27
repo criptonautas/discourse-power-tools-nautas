@@ -2087,6 +2087,14 @@ jtech_gtscribe:
       - "gtscribe_enabled"
 
 # ───────────────────────────────────────────────────────────────────────────
+# Power Tools Nautas — Summary email (lib/nautas/digest.rb)
+# ───────────────────────────────────────────────────────────────────────────
+nautas_digest:
+  nautas_digest_enabled:
+    default: false
+    client: false
+
+# ───────────────────────────────────────────────────────────────────────────
 # Jtech — Dual login (lib/discourse_dual_login, docs/features/dual-login.md)
 # ───────────────────────────────────────────────────────────────────────────
 jtech_dual_login:

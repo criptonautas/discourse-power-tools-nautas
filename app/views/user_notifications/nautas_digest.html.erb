@@ -1,0 +1,19 @@
+<div class="summary-email">
+  <span class="preheader" style="display:none!important;font-size:1px;line-height:1px;max-height:0;max-width:0;mso-hide:all!important;opacity:0;overflow:hidden;visibility:hidden"><%= @preheader_text %></span>
+  <% @popular_topics.each do |topic| %>
+    <% description = gists[topic.id] || nautas_digest_excerpt(topic) %>
+    <table class="nautas-digest-topic with-dir" width="100%">
+      <tr>
+        <td style="padding:0 0 36px;">
+          <h2 class="digest-topic-title" style="font-size:20px;line-height:1.2;margin:0;padding:0 0 8px;">
+            <a href="<%= Discourse.base_url_no_prefix + topic.relative_url %>" style="text-decoration:none;"><strong><%= gsub_emoji_to_unicode(digest_topic_title(topic)) %></strong></a>
+          </h2>
+          <% if description.present? %>
+            <p class="nautas-digest-description" style="font-size:16px;font-weight:400;line-height:1.55;margin:0;"><%= description %></p>
+          <% end %>
+        </td>
+      </tr>
+    </table>
+  <% end %>
+  <%= render partial: "user_notifications/digest/footer" %>
+</div>
