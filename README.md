@@ -19,6 +19,7 @@ The Discourse plugin behind [Criptonautas](https://criptonautas.co): moderator t
 - **[Dumbcourse](docs/features/dumbcourse.md).** The forum at `/dumb`, light enough for basic phones and old browsers, with an optional leaderboard. On forums that sign in through an SSO, it uses the forum's own sign-in.
 - **[Smart search](docs/features/smart-search.md).** When a search finds too little, it tries again with synonyms, in the searcher's language (English or Spanish).
 - **[Dual login](docs/features/dual-login.md).** An admin links accounts two at a time, and whoever holds linked accounts stays signed in to them in one browser and switches from the user menu. Off by default.
+- **Summary email.** The forum's summary email becomes one list of the top topics, each with its one-line Discourse AI summary. Off by default.
 - **[Desktop pop-ups](docs/features/popups.md).** A small card in the corner when a notification arrives.
 - **[REQ-PM](docs/features/reqpm.md).** Members ask each other for contact details and choose exactly what to share. Off by default.
 

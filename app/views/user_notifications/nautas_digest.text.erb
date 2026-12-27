@@ -1,0 +1,7 @@
+<%- @popular_topics.each do |topic| -%>
+<%= raw(@markdown_linker.create(digest_topic_title(topic), topic.relative_url)) %>
+
+<%= raw(gists[topic.id] || nautas_digest_excerpt(topic)) %>
+
+<%- end -%>
+<%= render partial: "user_notifications/digest/footer" %>

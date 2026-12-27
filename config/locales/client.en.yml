@@ -1118,6 +1118,7 @@ en:
           jtech_discord_chat: Power Tools Nautas — Discord chat
           jtech_reaction_levels_lists: Power Tools Nautas — Reaction levels (lists)
           jtech_dual_login: Power Tools Nautas — Dual login
+          nautas_digest: Power Tools Nautas — Summary email
         # Dropdown labels for the plugin's translatable enum settings.
         reqpm:
           setup_prompt:
