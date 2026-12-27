@@ -63,7 +63,7 @@ export default class ModWhisperAddParticipantModal extends Component<ModWhisperA
       this.appEvents.trigger("post-stream:refresh", { id: post.id });
 
       this.toasts.success({
-        duration: 3000,
+        duration: "short",
         data: {
           message: i18n(
             "discourse_mod_categories.whisper.add_participant.added_toast",

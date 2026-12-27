@@ -74,7 +74,7 @@ module DiscourseDiscordChat
       klass = Net::HTTP.const_get(method.to_s.capitalize)
       req = klass.new(uri.request_uri)
       req["Authorization"] = auth if auth
-      req["User-Agent"] = "DiscourseBot (https://github.com/TripleU613/JtechTools, 1.0)"
+      req["User-Agent"] = "DiscourseBot (https://gitlab.com/TripleU613/JtechTools, 1.0)"
       if form
         req.set_form_data(form)
       elsif body

@@ -221,6 +221,23 @@ en:
       below. Use separate domains from the forum's own domain so member sites
       stay isolated from forum cookies and email reputation.
 
+    dual_login_enabled: Let accounts an admin has linked (Admin → Plugins →
+      Jtech Tools → Dual login) stay signed in together in one browser and
+      switch from the user menu. Links don't chain. An account linked to two
+      others doesn't link those two to each other, and a browser only
+      switches between two accounts that are linked directly. Adding an
+      account to a browser takes that account's own password and two-factor
+      code, with the same limits as a normal login. Staff, suspended,
+      silenced, staged, inactive and anonymous accounts can't be linked.
+      Turning this off stops switching at once and signs every browser out of
+      the accounts it wasn't using. Needs local logins, so it does nothing
+      while DiscourseConnect is on.
+
+    dual_login_max_accounts: The most accounts one account can be linked to.
+      Linking an account that already has this many is refused. A browser
+      holds at most this many plus one accounts at once. Lowering it doesn't
+      remove links already made.
+
     gtscribe_enabled: Add a dictation microphone button to the composer toolbar
       powered by a gtscribe-server WebSocket relay. Audio is sent from the
       browser to your relay and from there to Google's speech service.
@@ -241,6 +258,10 @@ en:
 
     gtscribe_locale: Spoken language sent to the relay (for example, en_US,
       he_IL, or es_ES). Leave blank to use the relay's default.
+
+    gtscribe_clean: Leave stutters ("the the"), restarts and fillers ("you know",
+      "I mean") out of the dictated text. Off by default, so members get
+      every word they said.
 
     gtscribe_button_icon: Font Awesome icon name for the dictation button.
       Defaults to microphone-lines so it is distinct from the JTech theme's
@@ -1471,6 +1492,36 @@ en:
     category_checklist:
       required: 'Accept the checklist for "%{category}" before posting there.'
       log_name: "Category: %{category}"
+  dual_login:
+    errors:
+      disabled: "That page doesn't exist."
+      not_linked: "This browser isn't signed in to that account. Reload the page."
+      stale: "You switched accounts in another tab. Reload the page."
+      already_linked: "This browser is already signed in to @%{username}."
+      already_linked_accounts: "@%{first} and @%{second} are already linked."
+      too_many_links: "@%{username} is already linked to %{count} accounts, the most allowed. Unlink one first, or raise dual login max accounts."
+      browser_full: "This browser is signed in to %{count} accounts, the most it can hold. Log out of one, then add this one."
+      same_user: "Pick two different accounts."
+      ineligible: "@%{username} can't use dual login: %{reason}."
+      partner_unavailable: "That account can't be added right now."
+      local_logins_off: "Dual login needs local logins, which are turned off on this site."
+      ip_blocked: "You can't switch accounts from this network."
+      module_off: "Dual login is off. Turn it on in the settings below first."
+      both_voted: "Both accounts have voted in an election that's still open. Set one ballot aside first, then link them."
+      both_running: "Both accounts are running in an open election. Disqualify one first, then link them."
+    reasons:
+      missing: "the account doesn't exist"
+      bot: "it's a bot or the system account"
+      staff: "it's a staff account"
+      developer: "it's a developer account"
+      staged: "it's a staged account"
+      inactive: "it isn't activated"
+      unconfirmed: "its email isn't confirmed"
+      not_approved: "it isn't approved yet"
+      suspended: "it's suspended"
+      silenced: "it's silenced"
+      anonymous: "it's an anonymous-mode account"
+      anonymized: "it's been anonymized"
 
   discourse_mod_categories:
     slow_mode:
@@ -1647,6 +1698,8 @@ en:
       empty_ballot: "Rank at least one candidate."
       invalid_ballot: "The ballot has changed. Reload the page and try again."
       self_vote: "You can't vote for yourself."
+      linked_account_voted: "An account linked to yours has already voted in this election."
+      linked_account_running: "An account linked to yours is already running in this election."
       reason_required: "Give a reason. Only admins see it, in this tab and the staff log."
       finished: "This election is already over."
       not_closed: "Voting hasn't closed yet."

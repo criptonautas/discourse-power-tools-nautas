@@ -46,4 +46,18 @@ RSpec.describe DiscourseGtscribe do
       expect(described_class.allowed_for?(user.reload)).to eq(true)
     end
   end
+
+  describe "can_use_gtscribe on the signed-in user" do
+    def serialized
+      CurrentUserSerializer.new(user.reload, scope: Guardian.new(user), root: false).as_json
+    end
+
+    it "follows gtscribe_allowed_groups" do
+      SiteSetting.gtscribe_allowed_groups = group.id.to_s
+      expect(serialized[:can_use_gtscribe]).to eq(false)
+
+      group.add(user)
+      expect(serialized[:can_use_gtscribe]).to eq(true)
+    end
+  end
 end
