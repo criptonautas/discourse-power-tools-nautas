@@ -88,7 +88,7 @@ RSpec.shared_context "jtech theme" do
   def expect_no_theme_errors
     expect(page).to have_no_css(".broken-theme-alert-banner")
     errors =
-      $playwright_logger.logs.select do |log|
+      $system_browser_logger.logs.select do |log|
         log[:level] == "error" &&
           (log[:source] == "pageerror-api" || log[:message].include?("THEME #{jtech_theme.id}"))
       end

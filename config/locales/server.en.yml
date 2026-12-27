@@ -720,7 +720,9 @@ en:
     ghost_embeds_enabled: Rewrites Ghost's images, callouts and link cards when
       a blog post is imported through Embedding. Only applies to new imports;
       topics already imported stay as they are until imported again. Callouts
-      need the Quote Callouts theme component to show as callouts.
+      need the Quote Callouts theme component to show as callouts. An article
+      the blog also publishes in another language gets that version as its
+      translation, in place of Discourse AI's.
 
     # ── Jtech — Translator tweaks ──────────────────────────────────────────
     translator_tweaks_enabled: Master switch for the tweak to the

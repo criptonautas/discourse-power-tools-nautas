@@ -98,13 +98,13 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
         return [box.left + at("--jt-planet-x"), box.top + at("--jt-planet-y")];
       })()
     JS
-    page.driver.with_playwright_page do |pw|
+    page.driver.with_browser_page do |pw|
       pw.mouse.move(globe[0], globe[1])
       pw.mouse.down
       pw.mouse.move(globe[0] + 60, globe[1], steps: 6)
     end
     expect(page).to have_css(".jt-hero.--grabbing")
-    page.driver.with_playwright_page { |pw| pw.mouse.up }
+    page.driver.with_browser_page { |pw| pw.mouse.up }
     expect(page).to have_no_css(".jt-hero.--grabbing")
     expect(page).to have_no_css(".jt-hero__shoot")
 
@@ -112,7 +112,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
       page.evaluate_script(
         "(() => { const box = document.querySelector('.jt-hero').getBoundingClientRect(); return [box.left + 12, box.bottom - 12]; })()",
       )
-    page.driver.with_playwright_page { |pw| pw.mouse.click(corner[0], corner[1]) }
+    page.driver.with_browser_page { |pw| pw.mouse.click(corner[0], corner[1]) }
     expect(page).to have_css(".jt-hero__shoot")
 
     find("body").send_keys(:up, :up, :down, :down, :left, :right, :left, :right, "b", "a")
@@ -122,7 +122,12 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
 
   # Windows high contrast: no planet, stars or moving light; a plain border
   it "leaves the hero's planet and light out of high contrast mode" do
-    page.driver.with_playwright_page { |pw| pw.emulate_media(forcedColors: "active") }
+    page.driver.with_browser_page do |pw|
+      pw.command(
+        "Emulation.setEmulatedMedia",
+        { features: [{ name: "forced-colors", value: "active" }] },
+      )
+    end
     visit("/latest")
     expect(page).to have_css(".jt-hero__title")
     hidden =
@@ -267,7 +272,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     expect(page).to have_css("#post_#{post.post_number} .cooked mark")
     expect(page.evaluate_script(highlight)).to eq(expected)
 
-    page.driver.with_playwright_page { |pw| pw.emulate_media(colorScheme: "dark") }
+    page.driver.with_browser_page { |pw| pw.emulate_media(colorScheme: "dark") }
     visit(post.url)
     expect(page).to have_css("#post_#{post.post_number} .cooked mark")
     expect(page.evaluate_script(highlight)).to eq(expected)
@@ -535,7 +540,7 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     JS
 
     page.execute_script(stop_next_click)
-    page.driver.with_playwright_page do |pw|
+    page.driver.with_browser_page do |pw|
       pw.mouse.move(tag[0], tag[1])
       pw.mouse.down
     end
@@ -544,9 +549,9 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
       "scale" => "none",
       "shrinking" => false,
     )
-    page.driver.with_playwright_page { |pw| pw.mouse.up }
+    page.driver.with_browser_page { |pw| pw.mouse.up }
 
-    page.driver.with_playwright_page do |pw|
+    page.driver.with_browser_page do |pw|
       pw.mouse.move(edge[0], edge[1])
       pw.mouse.down
     end
@@ -575,23 +580,28 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
     JS
     # the first samples are taken while it's still held, so the press is in them
     try_until_success { expect(page.evaluate_script("window.jtSizes.length")).to be >= 3 }
-    page.driver.with_playwright_page { |pw| pw.mouse.up }
+    page.driver.with_browser_page { |pw| pw.mouse.up }
     try_until_success(timeout: 5) { expect(page.evaluate_script("window.jtSprung")).to eq(true) }
     sizes = page.evaluate_script("window.jtSizes")
     expect(sizes.min).to eq(0.97)
     expect(sizes.max).to be > 1
     expect(sizes.last).to eq(1)
 
-    page.driver.with_playwright_page { |pw| pw.mouse.down }
+    page.driver.with_browser_page { |pw| pw.mouse.down }
     try_until_success { expect(page.evaluate_script(pressed)).to include("scale" => "0.97") }
-    page.driver.with_playwright_page { |pw| pw.mouse.up }
+    page.driver.with_browser_page { |pw| pw.mouse.up }
     expect(page).to have_current_path(%r{/t/#{topic.slug}/#{topic.id}})
     expect_no_theme_errors
   end
 
   # Reduced motion: a pressed card is tinted, and doesn't shrink
   it "tints a pressed topic card instead of shrinking it for reduced motion", mobile: true do
-    page.driver.with_playwright_page { |pw| pw.emulate_media(reducedMotion: "reduce") }
+    page.driver.with_browser_page do |pw|
+      pw.command(
+        "Emulation.setEmulatedMedia",
+        { features: [{ name: "prefers-reduced-motion", value: "reduce" }] },
+      )
+    end
     visit("/latest")
     card_css = ".topic-list.jt-cards .topic-list-item[data-topic-id='#{topic.id}']"
     expect(page).to have_css(card_css)
@@ -614,14 +624,14 @@ RSpec.describe "JTech theme", if: ENV["JTECH_THEME_SPECS"].present? do
         return { scale: style.scale, tinted: style.backgroundColor === pressed };
       })()
     JS
-    page.driver.with_playwright_page do |pw|
+    page.driver.with_browser_page do |pw|
       pw.mouse.move(at[0], at[1])
       pw.mouse.down
     end
     try_until_success do
       expect(page.evaluate_script(looks)).to eq("scale" => "none", "tinted" => true)
     end
-    page.driver.with_playwright_page { |pw| pw.mouse.up }
+    page.driver.with_browser_page { |pw| pw.mouse.up }
     expect(page).to have_current_path(%r{/t/#{topic.slug}/#{topic.id}})
     expect_no_theme_errors
   end

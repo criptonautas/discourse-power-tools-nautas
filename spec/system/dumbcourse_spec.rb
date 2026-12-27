@@ -230,13 +230,14 @@ RSpec.describe "Dumbcourse" do
     it "opens a topic, moves post to post, and likes from the post's actions" do
       phone do
         visit "/dumb/"
-        expect(page).to have_css(".row.topic")
-        expect(focused_key).to eq("t#{topic.id}")
+        expect(page).to have_css(".row.topic[data-key='t#{topic.id}']:focus")
         shot("04_latest")
         press(:enter)
         expect(page).to have_css(".post[data-n='1']")
+        # the topic's keys work once the right soft key says Options
+        expect(page).to have_css("#softkeys .sk-right", text: "Options")
         press(:right)
-        expect(focused_key).to eq("p1")
+        expect(page).to have_css("[data-key='p1']:focus")
         press(:enter)
         expect(page).to have_css(".sheet-title", text: "#1")
         shot("05_post_sheet")
@@ -454,7 +455,7 @@ RSpec.describe "Dumbcourse" do
         expect(page).to have_css(".c-context", text: "@bob_m")
         find("#cText").send_keys("Thanks, that is really useful to know!")
         shot("06_composer")
-        press(:f2)
+        press(:F2)
         expect(page).to have_css(".toast", text: "Reply posted")
         expect(page).to have_css(".post", text: "Thanks, that is really useful to know!")
       end
@@ -500,7 +501,7 @@ RSpec.describe "Dumbcourse" do
         visit "/dumb/"
         find(".row.topic", text: "Looking for a good kosher flip phone").click
         expect(page).to have_css(".post[data-n='1']")
-        press(:f2)
+        press(:F2)
         find(".sheet-item", text: "Reply to topic").click
         find("#cText").send_keys("Never mind")
         find("[data-c=discard]").click
@@ -588,7 +589,7 @@ RSpec.describe "Dumbcourse" do
     it "opens the menu with the left soft key" do
       phone do
         visit "/dumb/"
-        press(:f1)
+        press(:F1)
         expect(page).to have_css(".layer-drawer .menu-item", text: "Notifications")
         shot("08_menu")
         press(:escape)
@@ -629,11 +630,11 @@ RSpec.describe "Dumbcourse" do
         visit "/dumb/phone-keys"
         find(".row[data-which=softleft]").click
         expect(page).to have_css("#pk-softleft", text: "Press it now")
-        press(:f9)
+        press(:F9)
         expect(page).to have_css("#pk-softleft", text: "F9")
         expect(page).to have_css("#pkLast", text: "Left soft key")
         visit "/dumb/"
-        press(:f9)
+        press(:F9)
         expect(page).to have_css(".layer-drawer .menu-item", text: "Notifications")
       end
     end
@@ -777,7 +778,7 @@ RSpec.describe "Dumbcourse" do
       phone do
         visit "/dumb/t/#{topic.slug}/#{topic.id}"
         expect(page).to have_css(".topic-head")
-        press(:f2)
+        press(:F2)
         find(".sheet-item", text: "Close topic").click
         expect(page).to have_css(".toast", text: "Topic closed.")
       end
