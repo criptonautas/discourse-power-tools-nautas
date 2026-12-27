@@ -117,6 +117,7 @@ hr {
 
 // Digest. It brings its own header and grey page; the template supplies both.
 .text-header,
+.header-popular-topics,
 .popular-post-spacer {
   display: none !important;
   mso-hide: all;
@@ -143,37 +144,143 @@ div:has(> table.spacer),
   border: 1px solid #ebebeb;
   border-radius: 12px;
 }
-.header-since-last-visit,
-.header-popular-topics {
+.header-since-last-visit {
   font-size: 15px !important;
   font-weight: 600 !important;
   line-height: 28px !important;
 }
 .header-popular-posts,
 .digest-new-header {
-  font-size: 18px !important;
-  font-weight: 600 !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  line-height: 1.2 !important;
   text-align: left !important;
-  padding: 28px 16px 8px !important;
+  padding: 24px 20px 12px !important;
 }
+// Topic titles as on the forum: Inter Tight 800, tight tracking. Their colour is
+// in the template, so dark mode can change it.
 .digest-topic-title {
-  font-size: 18px !important;
-  letter-spacing: -0.01em;
+  font-size: 20px !important;
+  letter-spacing: -0.02em;
+  padding: 8px 0 !important;
 }
-.digest-topic-stats,
-.popular-post-meta {
-  border-bottom: 1px solid #ebebeb;
+.digest-topic-title,
+.digest-topic-title a {
+  line-height: 1.2 !important;
+}
+.digest-topic-title strong {
+  font-weight: 800 !important;
+}
+
+// Author row: avatar and name centred on each other
+.digest-topic-op,
+.digest-topic-op + td {
+  vertical-align: middle !important;
+}
+.digest-topic-op img,
+.popular-post-meta img {
+  width: 40px !important;
+  height: 40px !important;
+  max-width: none !important;
+}
+.digest-topic-op {
+  width: 40px !important;
+}
+.digest-topic-name,
+.popular-post-meta td:nth-child(2) p {
+  margin: 0 !important;
+}
+.digest-topic-username,
+.popular-post-meta h6 {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+
+// Likes and replies on the left, button on the right, on one centre line
+.digest-topic-stat + .digest-topic-stat {
+  padding: 0 8px 36px 4px !important;
+}
+.digest-topic-stats td {
+  vertical-align: middle !important;
+  padding-bottom: 36px !important; // space, not a line, separates topics
+}
+.digest-topic-stat {
+  width: 1% !important;
+}
+.digest-read-more-wrap {
+  white-space: normal !important;
+  padding-left: 0 !important;
+}
+.digest-new-topic-title {
+  padding: 8px 8px 8px 16px !important;
+}
+.digest-new-topic-stat {
+  padding: 8px 4px !important;
+  white-space: nowrap;
+}
+.digest-icon {
+  width: 18px !important;
+  height: 18px !important;
+  max-width: none !important;
+}
+.digest-new-topic-stat p {
+  margin: 0 0 0 4px !important;
+}
+.digest-topic-stat span {
+  margin: 0 !important;
+}
+.digest-icon,
+.digest-topic-stat span,
+.digest-new-topic-stat p {
+  display: inline-block !important;
+  float: none !important;
+  vertical-align: middle !important;
+}
+
+// Popular posts: author, then the topic title on its own line, then the button.
+// Specific cells first: the earlier !important wins. Outlook ignores display
+// on cells and keeps core's three columns.
+.popular-post-meta td:first-child {
+  width: 40px !important;
+  padding: 0 8px 12px 16px !important;
+}
+.popular-post-meta td:nth-child(2) {
+  width: 65% !important;
+}
+.popular-post-meta td:last-child {
+  display: block !important;
+  padding: 0 16px 20px !important;
+}
+.popular-post-meta td {
+  display: inline-block !important;
+  padding: 0 0 12px !important;
+  vertical-align: middle !important;
+}
+.popular-post-meta td:last-child p {
+  margin: 4px 0 16px !important;
+  text-align: left !important;
+}
+.popular-post-meta td:last-child p a {
+  font-family: $heading !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  line-height: 1.2 !important;
 }
 .post-excerpt {
   font-size: 15px !important;
   line-height: 1.55 !important;
 }
 .digest-button {
-  display: table;
+  display: inline-block;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   width: auto !important;
+  padding: 8px 10px !important;
+  text-align: center;
+  white-space: normal !important; // two lines on a narrow phone, never past the card
 }
 .summary-footer td {
   font-size: 13px;
