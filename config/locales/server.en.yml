@@ -76,6 +76,10 @@ en:
       sub-plugin also has its own enable switch on its tab for fine-grained
       control.
 
+    nautas_event_signup_post_ids: Post ids of the events that links ending in
+      /?vivo=POST_ID may sign people up for. Whoever opens one while logged in
+      is marked as going and lands on the event. Meant for email buttons.
+      Leave empty to turn it off.
     jtech_row_click_theme_ids: Theme ids whose topic list rows open the topic
       from anywhere on the row (not just the title and the numbers) and bounce
       when pressed. Core only does the whole row on phones. Empty (the default) turns it
