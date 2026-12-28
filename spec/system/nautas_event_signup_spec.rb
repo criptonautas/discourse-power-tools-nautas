@@ -10,7 +10,8 @@ RSpec.describe "Event sign-up links" do
     PostCreator.create!(
       admin,
       title: "Live session about the community",
-      raw: "Join us.\n\n[event start=\"#{1.week.from_now.strftime("%Y-%m-%d %H:%M")}\" status=\"public\"]\n[/event]",
+      raw:
+        "Join us.\n\n[event start=\"#{1.week.from_now.strftime("%Y-%m-%d %H:%M")}\" status=\"public\"]\n[/event]",
     )
   end
   let(:event) { DiscourseEvents::Events::Event.find(event_post.id) }
@@ -27,7 +28,7 @@ RSpec.describe "Event sign-up links" do
     sign_in(user)
     visit("/?vivo=#{event_post.id}")
 
-    expect(page).to have_current_path(/\/t\/.*\/#{event_post.topic_id}/, wait: 10)
+    expect(page).to have_current_path(%r{/t/.*/#{event_post.topic_id}}, wait: 10)
     expect(event.invitees.find_by(user: user).status).to eq(
       DiscourseEvents::Events::Invitee.statuses[:going],
     )
