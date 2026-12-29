@@ -17,6 +17,13 @@ jtech:
   jtech_enabled:
     default: false
     client: true
+  # Power Tools Nautas: events (by post id) that /?vivo=POST_ID may sign the
+  # visitor up for. Empty = off.
+  nautas_event_signup_post_ids:
+    type: list
+    list_type: simple
+    default: ""
+    client: true
   # Themes (by id) whose topic list rows open from anywhere on the row and
   # bounce when pressed. Leave JTech out: its cards already do this.
   jtech_row_click_theme_ids:

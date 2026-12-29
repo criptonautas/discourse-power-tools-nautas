@@ -35,6 +35,9 @@ upstream merges stay easy.
   `app/controllers/nautas/`). It hooks into upstream in two places: the
   composer gate in `initializers/precheck-prompt.ts` and the checklist
   accept endpoint (prepended in `sub_plugins/nautas.rb`).
+- **Event sign-up links.** `/?vivo=POST_ID` marks whoever opens it as going and
+  opens the event, for the events in `nautas_event_signup_post_ids`
+  (`initializers/nautas-event-signup.ts`).
 - **REQ-PM** is off by default and assumes no country code.
 - **Upstream's JTech theme, app icon and row click** are off by default
   (`jtech_theme_install`, `jtech_app_icon`, `jtech_row_click_theme_ids`).
