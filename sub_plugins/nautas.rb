@@ -4,6 +4,7 @@
 
 require_relative "../lib/nautas/category_checklist"
 require_relative "../lib/nautas/digest"
+require_relative "../lib/nautas/suggested_edits"
 
 Discourse::Application.routes.append do
   scope "/nautas/category-checklist", module: "nautas", defaults: { format: :json } do
@@ -46,6 +47,13 @@ after_initialize do
   on(:site_setting_changed) do |name|
     if name == :jtech_badges_enabled
       DiscourseJtechBadges::SWITCHES.each_key { |set| DiscourseJtechBadges.refresh!(set) }
+    end
+  end
+
+  # suggested-edits is only bundled with core from 2027.1.
+  reloadable_patch do
+    if defined?(::SuggestedEdits::Action::ApplyChanges)
+      ::SuggestedEdits::Action::ApplyChanges.prepend(::NautasSuggestedEdits::ApplyChangesExtension)
     end
   end
 

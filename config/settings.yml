@@ -76,6 +76,11 @@ jtech:
   jtech_badges_enabled:
     default: false
     client: false
+  # Power Tools Nautas: applying a suggested edit keeps the post's other
+  # suggestions pending when they change other lines (lib/nautas/suggested_edits.rb).
+  nautas_rebase_suggested_edits:
+    default: false
+    client: false
   # Leaderboard points with daily caps (lib/discourse_fair_scores.rb).
   jtech_fair_scores:
     default: false
