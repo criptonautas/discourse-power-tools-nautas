@@ -372,6 +372,11 @@ en:
       modules (elections, REQ-PM, listings, Dumbcourse, pop-ups). They are
       created on every rebuild either way, switched off until this is on; each
       set also needs its module on.
+    nautas_rebase_suggested_edits: When a suggested edit is applied, keep the
+      post's other pending suggestions if they change different lines, instead
+      of marking them all stale. Those that change the same lines still go
+      stale. Needs the Suggested Edits plugin bundled with Discourse.
+
     jtech_fair_scores: Leaderboard points (discourse-gamification) count
       taking part, not volume. Each day only the first replies a person
       writes, a few likes from any one person, and the first likes a person

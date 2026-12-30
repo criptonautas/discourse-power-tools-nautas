@@ -22,6 +22,7 @@ RSpec.describe "Jtech master switch" do
     "DiscourseReactionLevels" => :jtech_reaction_levels_enabled,
     "DiscourseDiscordChat" => :discord_chat_enabled,
     "DiscourseDualLogin" => :dual_login_enabled,
+    "NautasSuggestedEdits" => :nautas_rebase_suggested_edits,
   }.each do |mod_name, setting|
     describe "#{mod_name}.enabled?" do
       let(:mod) { mod_name.constantize }

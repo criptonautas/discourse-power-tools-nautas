@@ -38,6 +38,10 @@ upstream merges stay easy.
 - **Event sign-up links.** `/?vivo=POST_ID` marks whoever opens it as going and
   opens the event, for the events in `nautas_event_signup_post_ids`
   (`initializers/nautas-event-signup.ts`).
+- **Suggested edits.** With `nautas_rebase_suggested_edits` on (off by default),
+  applying one suggestion keeps the post's others pending when they change
+  other lines (`lib/nautas/suggested_edits.rb`). It overrides a private method
+  of core's suggested-edits; drop it if core takes the change.
 - **REQ-PM** is off by default and assumes no country code.
 - **Upstream's JTech theme, app icon and row click** are off by default
   (`jtech_theme_install`, `jtech_app_icon`, `jtech_row_click_theme_ids`).
