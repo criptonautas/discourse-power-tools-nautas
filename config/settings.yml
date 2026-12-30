@@ -17,11 +17,10 @@ jtech:
   jtech_enabled:
     default: false
     client: true
-  # Power Tools Nautas: events (by post id) that /?vivo=POST_ID may sign the
+  # Power Tools Nautas: the event topic that /?vivo=TOPIC_ID signs the
   # visitor up for. Empty = off.
-  nautas_event_signup_post_ids:
-    type: list
-    list_type: simple
+  nautas_event_signup_topic:
+    type: topic
     default: ""
     client: true
   # Themes (by id) whose topic list rows open from anywhere on the row and
